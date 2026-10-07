@@ -1,61 +1,82 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Card } from "./components/Card";
 import { FilterBar } from "./components/FilterBar";
+import { FocusTimer } from "./components/FocusTimer";
 import { TaskForm } from "./components/TaskForm";
 import { TaskList } from "./components/TaskList";
+import { ThemeToggle } from "./components/ThemeToggle";
+
+import { ThemeProvider } from "./context/ThemeContext";
+import { useLocalStorage } from "./hooks/useLocalStorage";
 
 import {
   nextStatus,
   type Filter,
+  type Priority,
   type Task,
 } from "./types";
 
-export default function App() {
-  const [tasks, setTasks] = useState<Task[]>([]);
+function Board() {
+  const [tasks, setTasks] = useLocalStorage<Task[]>(
+    "taskflow-tasks",
+    [],
+  );
+
   const [filter, setFilter] = useState<Filter>("all");
 
   const visible =
     filter === "all"
       ? tasks
-      : tasks.filter((t) => t.status === filter);
+      : tasks.filter((task) => task.status === filter);
 
-  const remaining =
-    tasks.filter((t) => t.status !== "done").length;
+  const remaining = tasks.filter(
+    (task) => task.status !== "done",
+  ).length;
 
-  const add = (title: string) =>
+  // Met à jour le titre de l'onglet
+  useEffect(() => {
+    document.title =
+      remaining > 0 ? `(${remaining}) TaskFlow` : "TaskFlow";
+  }, [remaining]);
+
+  function add(title: string, priority: Priority) {
     setTasks((prev) => [
       ...prev,
       {
         id: crypto.randomUUID(),
         title,
         status: "todo",
-        priority: 2,
+        priority,
       },
     ]);
+  }
 
-  const cycle = (id: string) =>
+  function cycle(id: string) {
     setTasks((prev) =>
-      prev.map((t) =>
-        t.id === id
-          ? {
-              ...t,
-              status: nextStatus(t.status),
-            }
-          : t
-      )
+      prev.map((task) =>
+        task.id === id
+          ? { ...task, status: nextStatus(task.status) }
+          : task,
+      ),
     );
+  }
 
-  const remove = (id: string) =>
+  function remove(id: string) {
     setTasks((prev) =>
-      prev.filter((t) => t.id !== id)
+      prev.filter((task) => task.id !== id),
     );
+  }
 
   return (
     <main className="app">
-      <h1>
-        TaskFlow <small>{remaining} restante(s)</small>
-      </h1>
+      <header className="topbar">
+        <h1>
+          TaskFlow <small>{remaining} restante(s)</small>
+        </h1>
+
+        <ThemeToggle />
+      </header>
 
       <TaskForm onAdd={add} />
 
@@ -64,11 +85,25 @@ export default function App() {
         onChange={setFilter}
       />
 
-      <TaskList
-        tasks={visible}
-        onCycle={cycle}
-        onRemove={remove}
-      />
+      <Card title="Tâches">
+        <TaskList
+          tasks={visible}
+          onCycle={cycle}
+          onRemove={remove}
+        />
+      </Card>
+
+      <Card title="Concentration">
+        <FocusTimer />
+      </Card>
     </main>
+  );
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <Board />
+    </ThemeProvider>
   );
 }

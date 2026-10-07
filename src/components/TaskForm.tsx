@@ -1,44 +1,77 @@
-import { useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
+
+import type { Priority } from "../types";
 
 type Props = {
-  onAdd: (title: string) => void;
+  onAdd: (title: string, priority: Priority) => void;
 };
 
 export function TaskForm({ onAdd }: Props) {
   const [title, setTitle] = useState("");
+  const [priority, setPriority] = useState<Priority>(2);
+
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const error =
     title.length > 80
-      ? "80 caractères maximum"
-      : null;
+      ? "Le titre ne peut pas dépasser 80 caractères."
+      : "";
+
+  // Focus automatique au premier affichage
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     if (!title.trim() || error) return;
 
-    onAdd(title.trim());
+    onAdd(title.trim(), priority);
     setTitle("");
+
+    // Replacer le curseur dans le champ
+    inputRef.current?.focus();
   }
 
   return (
-    <form className="task-form" onSubmit={handleSubmit}>
-      <label htmlFor="new-task" className="sr-only">
+    <form onSubmit={handleSubmit}>
+      <label htmlFor="new-task">
         Nouvelle tâche
       </label>
 
       <input
         id="new-task"
+        ref={inputRef}
         value={title}
-        placeholder="Nouvelle tâche"
         onChange={(e) => setTitle(e.target.value)}
-        aria-invalid={!!error}
-        aria-describedby="new-task-error"
+        maxLength={80}
       />
 
-      <button disabled={!title.trim() || !!error}>
+      <select
+        aria-label="Priorité"
+        value={priority}
+        onChange={(e) =>
+          setPriority(
+            Number(e.target.value) as Priority,
+          )
+        }
+      >
+        <option value={1}>Haute</option>
+        <option value={2}>Moyenne</option>
+        <option value={3}>Basse</option>
+      </select>
+
+      <button type="submit">
         Ajouter
       </button>
+
+      {error && <p>{error}</p>}
     </form>
   );
 }
