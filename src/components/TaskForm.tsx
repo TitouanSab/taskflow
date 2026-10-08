@@ -1,56 +1,69 @@
 import {
-  useEffect,
   useRef,
   useState,
   type FormEvent,
 } from "react";
-
 import type { Priority } from "../types";
 
 type Props = {
-  onAdd: (title: string, priority: Priority) => void;
+  onAdd: (
+    title: string,
+    priority: Priority,
+  ) => void;
 };
 
 export function TaskForm({ onAdd }: Props) {
   const [title, setTitle] = useState("");
-  const [priority, setPriority] = useState<Priority>(2);
+  const [priority, setPriority] =
+    useState<Priority>(2);
 
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef =
+    useRef<HTMLInputElement>(null);
 
   const error =
     title.length > 80
-      ? "Le titre ne peut pas dépasser 80 caractères."
-      : "";
+      ? "80 caractères maximum"
+      : null;
 
-  // Focus automatique au premier affichage
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
-
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  function handleSubmit(
+    e: FormEvent<HTMLFormElement>,
+  ) {
     e.preventDefault();
 
-    if (!title.trim() || error) return;
+    if (!title.trim() || error) {
+      return;
+    }
 
     onAdd(title.trim(), priority);
-    setTitle("");
 
-    // Replacer le curseur dans le champ
+    setTitle("");
+    setPriority(2);
+
     inputRef.current?.focus();
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <label htmlFor="new-task">
+    <form
+      className="task-form"
+      onSubmit={handleSubmit}
+    >
+      <label
+        htmlFor="new-task"
+        className="sr-only"
+      >
         Nouvelle tâche
       </label>
 
       <input
-        id="new-task"
         ref={inputRef}
+        id="new-task"
         value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        maxLength={80}
+        placeholder="Nouvelle tâche"
+        onChange={(e) =>
+          setTitle(e.target.value)
+        }
+        aria-invalid={!!error}
+        aria-describedby="new-task-error"
       />
 
       <select
@@ -67,11 +80,20 @@ export function TaskForm({ onAdd }: Props) {
         <option value={3}>Basse</option>
       </select>
 
-      <button type="submit">
+      <button
+        disabled={!title.trim() || !!error}
+      >
         Ajouter
       </button>
 
-      {error && <p>{error}</p>}
+      {error && (
+        <p
+          id="new-task-error"
+          className="error"
+        >
+          {error}
+        </p>
+      )}
     </form>
   );
 }

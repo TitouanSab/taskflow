@@ -132,3 +132,53 @@ code {
   background: #252525;
   border-color: #444;
 }
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(240px, 1fr)
+  );
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+}
+
+.project-card {
+  display: block;
+  text-decoration: none;
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+  max-width: 600px;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.error {
+  color: #b42318;
+}
+
+.button {
+  text-decoration: none;
+}
+
+.nav a.active {
+  font-weight: 700;
+}
